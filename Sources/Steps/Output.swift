@@ -184,7 +184,7 @@ enum PDFExporter {
             
             for (n, i) in indices.enumerated() {
                 let step = steps[i]
-                y -= draw("\(n + 1). \(step.caption)", font: captionFont)
+                y -= draw("\(i + 1). \(step.caption)", font: captionFont)
                 if step.hasImage, let file = step.imageFile {
                     y -= captionGap
                     let imageAreaH = max(rowH - captionHeights[n] - captionGap, 40)
