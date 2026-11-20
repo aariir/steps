@@ -168,8 +168,8 @@ final class Recorder: NSObject, ObservableObject, SCContentSharingPickerObserver
             var step = Step(caption: caption, appName: app)
             if isClick, let point, let captured = capture.frame(before: time) {
                 let n = Geometry.normalize(point, in: captured.bounds)
-                let file = String(format: "step-%03d.png", steps.count + 1)
-                Annotator.savePNG(Annotator.ring(on: captured.image, at: n), to: sessionDir.appendingPathComponent(file))
+                let file = String(format: "step-%03d.jpg", steps.count + 1)
+                Annotator.saveImage(Annotator.ring(on: captured.image, at: n), to: sessionDir.appendingPathComponent(file))
                 step.imageFile = file
                 step.clickX = n.map { Double($0.x) }
                 step.clickY = n.map { Double($0.y) }
