@@ -20,6 +20,34 @@ check("password hidden", CaptionEngine.steps(from: [.click(kind: .left, element:
       ["Click the password field and enter the password"])
 check("dupes dropped", CaptionEngine.steps(from: [.click(kind: .left, element: el("AXButton", "Go")), .click(kind: .left, element: el("AXButton", "Go")), .shortcut("⌘S")]).map(\.caption),
       ["Click the “Go” button", "Press ⌘S"])
+
+var builder = StepBuilder()
+let fieldClick = RawEvent.click(kind: .left, element: el("AXSearchField", "Search"))
+let passwordClick = RawEvent.click(kind: .left, element: el("AXSecureTextField"))
+let actions = [
+    builder.handle(fieldClick),
+    builder.handle(fieldClick),
+    builder.handle(.typed("hello")),
+    builder.handle(.typed("!")),
+    builder.handle(passwordClick),
+    builder.handle(.typed("secret")),
+    builder.handle(.shortcut("⌘S")),
+    builder.handle(passwordClick),
+    builder.handle(.key("Return")),
+    builder.handle(.scroll(down: true)),
+]
+check("ordered events and click associations", actions, [
+    .newStep(caption: "Click the “Search” field", appName: "Safari", isClick: true),
+    .ignore,
+    .appendToLast(" and type “hello”"),
+    .newStep(caption: "Type “!”", appName: "Safari", isClick: false),
+    .newStep(caption: "Click the password field", appName: "Safari", isClick: true),
+    .appendToLast(" and enter the password"),
+    .newStep(caption: "Press ⌘S", appName: "Safari", isClick: false),
+    .newStep(caption: "Click the password field", appName: "Safari", isClick: true),
+    .newStep(caption: "Press Return", appName: "Safari", isClick: false),
+    .newStep(caption: "Scroll down", appName: "Safari", isClick: false),
+])
 let p = CGPoint(x: 300, y: 200)
 check("normalize", Geometry.normalize(p, in: CGRect(x: 100, y: 100, width: 400, height: 200)), CGPoint(x: 0.5, y: 0.5))
 check("normalize moved window", Geometry.normalize(p, in: CGRect(x: 150, y: 100, width: 400, height: 200)), CGPoint(x: 0.375, y: 0.5))
@@ -52,5 +80,13 @@ check("pack many shots", PagePacker.pack(hasImage: Array(repeating: true, count:
 check("pack mixed", PagePacker.pack(hasImage: [true, false, true, false, false, true]), [[0, 1, 2, 3], [4, 5]])
 check("pack shot limit with text", PagePacker.pack(hasImage: [true, true, true, false]), [[0, 1], [2, 3]])
 check("pack text fills then shot", PagePacker.pack(hasImage: [false, false, false, false, true]), [[0, 1, 2, 3], [4]])
+var layoutSteps = [
+    Step(caption: "A", imageFile: "a.jpg", appName: "X"),
+    Step(caption: "B", imageFile: "b.jpg", appName: "X"),
+    Step(caption: "C", imageFile: "c.jpg", appName: "X"),
+]
+check("pack before screenshot removal", PagePacker.pack(hasImage: layoutSteps.map(\.hasImage)), [[0, 1], [2]])
+layoutSteps[0].removeImage()
+check("pack after screenshot removal", PagePacker.pack(hasImage: layoutSteps.map(\.hasImage)), [[0, 1, 2]])
 
 exit(failures == 0 ? 0 : 1)
